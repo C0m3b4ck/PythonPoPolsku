@@ -1,0 +1,7 @@
+# Attribute macros used by cpython-3.15.3/.gitattributes.
+# Git only allows macro definitions in the repository's top-level
+# .gitattributes (or .git/info/attributes), so they are defined here.
+
+[attr]noeol -text
+[attr]dos text eol=crlf
+[attr]generated linguist-generated=true diff=generated
