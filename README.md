@@ -1,6 +1,6 @@
-# PythonPoPolsku
 <a href=https://github.com/C0m3b4ck/Bookworm-VisualBasic/blob/main/README_EN.md>README in English</a>
 <br>![GitHub All Releases](https://img.shields.io/github/downloads/C0m3b4ck/PythonPoPolsku/total)
+# PythonPoPolsku
 CPython z pełnym wsparciem pisania po polsku - nie wymaga importowania żadnych zewnętrznych bibliotek, gdyż obsługa języka polskiego jest wbudowana w samego Pythona.
 # Wspierane systemy operacyjne
 Wspierane te same systemy co zwykły Python:
