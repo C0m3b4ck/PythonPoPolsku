@@ -618,6 +618,78 @@ zbyt wcześnie.
 
 ---
 
+## 11. Ocena po fazie 1 — czego nie da się lub nie należy tłumaczyć
+
+Faza 1 pokazała, że **słowa kluczowe da się spolonizować bez przeszkód** (238
+literałów, build przechodzi, testy `test_grammar` i `test_keyword` zielone).
+Ograniczenia pojawiają się gdzie indziej i dzielą się na cztery grupy.
+
+| Grupa | Przykłady | Czy da się? | Dlaczego |
+|---|---|---|---|
+| **A. Kontrakt zewnętrzny** | `__init__`, `__name__`, `__main__`, `__debug__`, `__future__`, `tp_*`, `PyObject`, `sys.path`, `sys.argv`, `PYTHONPATH`, `.py`, `-c`, `-m` | **Nie** (bez zepsucia świata) | To nie tekst dla użytkownika, tylko protokół: C porównuje te napisy literalnie, a narzędzia zewnętrzne (pip, setuptools, edytory, debugery, OS) oczekują dokładnie tych wartości. |
+| **B. Bootstrap** | `Tools/peg_generator/**`, `PYTHON_FOR_REGEN`, `Programs/_freeze_module.py`, `Modules/getpath.py`, `Lib/keyword.py`, `Parser/parser.c` | **Nie teraz** | Generator parsera i moduły zamrażane uruchamiają się *hostowym* Pythonem albo w trakcie budowy. Muszą zostać po angielsku do momentu, gdy polski interpreter będzie samodzielny; pliki generowane odtwarzamy komendami `make`, nie ręcznie. |
+| **C. Atomowa zmiana w C + Lib** | 46 wbudowanych, 70 wyjątków, 4 490 wywołań `PyErr_SetString`/`Format`, 8 881 `raise` w `Lib/` | **Tak, ale etapami** | Nazwy wbudowanych i wyjątków są wpisywane do `builtins` z C, a `Lib/` odwołuje się do nich po nazwie. Zmiana musi objąć C, bibliotekę, komunikaty i testy naraz; inaczej dostajemy `NameError`. |
+| **D. Świadoma decyzja** | `lambda`, nazwy modułów (`os`, `sys`, `re`), `self → ja` | **Tak, ale nie warto** | `lambda` jest terminem matematycznym; nazwy modułów to też nazwy plików i klucze `sys.modules`; `self` jest konwencją, którą łamią setki tysięcy przykładów w sieci. |
+
+### 11.1 Co konkretnie blokuje tłumaczenie „na siłę”
+
+1. **Dunders i protokoły** — `Python/symtable.c` i `Python/ast_preprocess.c`
+   porównują `"__debug__"` literalnie; import opiera się na `__name__`
+   i `__main__`; pickle zapisuje `__module__` i `__qualname__`. Zmiana tych
+   napisów psuje import, debugowanie i serializację, a nie tylko wygląd.
+2. **C API / ABI** — `PyObject`, `Py_INCREF`, `tp_new`, nazwy symboli w `.so`.
+   Zmiana = konieczność rekompilacji każdego rozszerzenia C i utrata ABI.
+3. **Nazwy modułów** — to jednocześnie identyfikatory w kodzie i nazwy plików.
+   `import os` działa, bo istnieje `Lib/os.py`; po zmianie na `system` trzeba by
+   zmienić pliki, wpisy w `sys.modules`, ścieżki w `site-packages` i cały PyPI.
+4. **Flagi i zmienne środowiskowe** — `PYTHONPATH`, `PYTHONHOME`, `-c`, `-m`,
+   `-O`, rozszerzenia `.py`/`.pyc` są czytane przez powłokę, instalatory
+   i edytory, zanim interpreter w ogóle wystartuje.
+5. **`from __future__ import ...`** — nazwy funkcji (np. `annotations`) są
+   kluczami sprawdzanymi przez kompilator; to napisy protokołu, nie słowa.
+6. **Komunikaty błędów** — same w sobie są tłumaczalne, ale część narzędzi
+   i testów dopasowuje ich treść. Przykład z fazy 1: `test_syntax` oczekuje
+   dokładnie `SyntaxError: invalid syntax`, a dostaje podpowiedź
+   `Did you mean 'nie'?` — test trzeba zaktualizować razem z komunikatem.
+7. **Miękkie słowa kluczowe** — `match`, `case`, `type`, `lazy`, `_` są
+   jednocześnie poprawnymi nazwami zmiennych. Dodanie `dopasuj`/`przypadek`
+   działa, ale każdy nowy alias zawęża zbiór legalnych identyfikatorów;
+   `_` w `match` dodatkowo koliduje z konwencją „nieużywana zmienna” i i18n.
+   Dlatego `match = 1` nadal musi działać — i działa.
+8. **Pliki celowo zepsute** — np. `Lib/test/tokenizedata/badsyntax_pep3120.py`
+   nie jest UTF-8 i **ma** się nie kompilować. `compileall` zgłasza przy nim
+   błąd, ale to oczekiwane dane testowe, nie regresja.
+
+### 11.2 Wnioski techniczne z fazy 1
+
+- Generator `pegen` zakładał, że długość słowa w znakach = długość w bajtach.
+  Polskie słowa (`jeśli`, `zwróć`) mają więcej bajtów niż znaków, więc tablica
+  słów kluczowych w C musi być grupowana po **długości UTF-8** — inaczej
+  `Parser/pegen.c` nigdy nie znajdzie słowa. To poprawiono w
+  `Tools/peg_generator/pegen/c_generator.py`.
+- Grupa literałów w nawiasach (`('if' | 'jeśli')`) była typowana jako `void *`,
+  co psuło `a->lineno` w `RAISE_SYNTAX_ERROR_KNOWN_RANGE`. Trzeba jej nadać
+  `Token *` (twarde słowa) albo `expr_ty` (miękkie) — również poprawione.
+- Grupy z akcją przypisaną do całości nie wolno spłaszczać do pojedynczych
+  alternatyw — inaczej akcja wykonuje się dla każdego wariantu osobno
+  (`grammar.py`, metoda `flatten`).
+- Kolejność migracji jest wymuszona: **najpierw aliasy, potem tłumaczenie
+  `Lib/`, na końcu usunięcie angielskich wariantów**. Próba odwrotnej kolejności
+  kończy się na pierwszym `if` w `importlib/_bootstrap.py`.
+
+### 11.3 Czego faza 1 jeszcze nie obejmuje
+
+- 46 wbudowanych i 70 wyjątków — tylko słownik (`TRANSLATION.md`), brak zmian w C.
+- Komunikaty błędów, `--help`, `pydoc`, IDLE, REPL — bez zmian.
+- `Lib/`, `Doc/`, testy — po angielsku.
+- Angielskie aliasy nadal są w gramatyce (celowo, do fazy 4).
+
+To nie jest „nie da się” — to **kolejność i koszt**. Pozycje z grupy A i B
+zostają po angielsku na stałe; pozycje z grupy C wymagają skoordynowanej zmiany
+w wielu plikach naraz; pozycje z grupy D to wybór, który można podjąć później.
+
+---
+
 ## Dodatek A — konwerter twardych słów kluczowych
 
 Skrypt działa na **tokenach**, więc nie rusza napisów ani komentarzy.
