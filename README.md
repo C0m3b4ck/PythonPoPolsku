@@ -13,6 +13,8 @@ Wspierane te same systemy co zwykły Python:
 Na razie brak.
 # Do zrobienia:
 * przetłumaczenie składni języka na język polski
-* przeprowadzenie testów nowek, przetłumaczonej wersji
+* przeprowadzenie testów nowej, przetłumaczonej wersji
 * automatyzacja tłumaczeń, aby ułatwić tłumaczenie innych (przyszłych i przeszłych) wersji Pythona
+# Autor
+Rozpoczęte przez C0m3b4ck 11 grudnia 2026. Inspiracja od <a href=https://www.youtube.com/@krzysiekcode>KrzysiekCode</a>
 
