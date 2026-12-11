@@ -91,12 +91,15 @@ class Rule:
 
     def flatten(self) -> Rhs:
         # If it's a single parenthesized group, flatten it.
+        # Do not flatten when the alternative carries an action: the action
+        # applies to the whole group, not to each of its alternatives.
         rhs = self.rhs
         if (
             not self.is_loop()
             and len(rhs.alts) == 1
             and len(rhs.alts[0].items) == 1
             and isinstance(rhs.alts[0].items[0].item, Group)
+            and getattr(rhs.alts[0], "action", None) is None
         ):
             rhs = rhs.alts[0].items[0].item.rhs
         return rhs

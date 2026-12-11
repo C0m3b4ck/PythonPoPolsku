@@ -244,6 +244,11 @@ class CCallMakerVisitor(GrammarVisitor):
             function = "_PyPegen_lookahead_with_int"
             self.assert_no_undefined_behavior(call, function, "Token *")
             comment = f"token={node.node}"
+        elif call.function.startswith("_tmp_") and call.return_type is not None:
+            # Artificial rule generated for a parenthesized group.  Its C
+            # function still returns ``void *``, so use the generic lookahead
+            # helper; only the boolean result matters here.
+            function = "_PyPegen_lookahead"
         elif call.return_type == "expr_ty":
             function = "_PyPegen_lookahead_for_expr"
         elif call.return_type == "stmt_ty":
@@ -334,7 +339,36 @@ class CCallMakerVisitor(GrammarVisitor):
             node,
             "rhs",
             lambda: self.gen.artificial_rule_from_rhs(node),
+            self._literal_group_type(node),
         )
+
+    @staticmethod
+    def _literal_group_type(node: Rhs) -> str | None:
+        """Return the value type of a group made only of string literals.
+
+        Every single-quoted literal (keyword or punctuation token) evaluates
+        to ``Token *``; every double-quoted literal (soft keyword) evaluates
+        to ``expr_ty``.  Without this, *pegen* types such a group as
+        ``void *`` and assigning it to a variable that is later used as a
+        token (e.g. ``a->lineno`` in ``RAISE_SYNTAX_ERROR_KNOWN_LOCATION``)
+        fails to compile.
+        """
+        types: set[str] = set()
+        for alt in node.alts:
+            if len(alt.items) != 1:
+                return None
+            item = alt.items[0].item
+            if not isinstance(item, StringLeaf):
+                return None
+            if item.value.startswith("'"):
+                types.add("Token *")
+            elif item.value.startswith('"'):
+                types.add("expr_ty")
+            else:
+                return None
+        if len(types) == 1:
+            return types.pop()
+        return None
 
     def visit_Repeat0(self, node: Repeat0) -> FunctionCall:
         return self._generate_artificial_rule_call(
@@ -496,7 +530,10 @@ class CParserGenerator(ParserGenerator, GrammarVisitor):
     def _group_keywords_by_length(self) -> dict[int, list[tuple[str, int]]]:
         groups: dict[int, list[tuple[str, int]]] = {}
         for keyword_str, keyword_type in self.keywords.items():
-            length = len(keyword_str)
+            # Keywords are compared byte-wise at runtime (see
+            # _get_keyword_or_name_type() in Parser/pegen.c), so group them
+            # by their UTF-8 byte length, not by the number of characters.
+            length = len(keyword_str.encode("utf-8"))
             if length in groups:
                 groups[length].append((keyword_str, keyword_type))
             else:
@@ -505,7 +542,9 @@ class CParserGenerator(ParserGenerator, GrammarVisitor):
 
     def _setup_keywords(self) -> None:
         n_keyword_lists = (
-            len(max(self.keywords.keys(), key=len)) + 1 if len(self.keywords) > 0 else 0
+            max(len(keyword.encode("utf-8")) for keyword in self.keywords) + 1
+            if len(self.keywords) > 0
+            else 0
         )
         self.print(f"static const int n_keyword_lists = {n_keyword_lists};")
         groups = self._group_keywords_by_length()
